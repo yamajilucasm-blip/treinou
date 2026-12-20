@@ -146,6 +146,14 @@ export default function ProfilePage() {
                   onChange={(e) => set('sleep_goal_h', Number(e.target.value))}
                 />
               </Field>
+              <Field label="Objetivos (um por linha)">
+                <textarea
+                  rows={3}
+                  className="field"
+                  value={form.goals.join('\n')}
+                  onChange={(e) => set('goals', e.target.value.split('\n'))}
+                />
+              </Field>
               <Field label="Observações de saúde e treino">
                 <textarea
                   rows={4}
@@ -205,12 +213,18 @@ function toInput(p: Profile): ProfileInput {
     weight_kg: p.weight_kg,
     sleep_goal_h: p.sleep_goal_h,
     health_notes: p.health_notes,
+    goals: p.goals ?? [],
     timezone: p.timezone,
   };
 }
 
 function normalize(f: ProfileInput): ProfileInput {
-  return { ...f, name: f.name.trim(), health_notes: f.health_notes.trim() };
+  return {
+    ...f,
+    name: f.name.trim(),
+    health_notes: f.health_notes.trim(),
+    goals: f.goals.map((g) => g.trim()).filter(Boolean),
+  };
 }
 
 function toNumberOrNull(v: string): number | null {

@@ -11,6 +11,7 @@ export interface ProfileInput {
   weight_kg: number | null;
   sleep_goal_h: number;
   health_notes: string;
+  goals: string[];
   timezone: string;
 }
 

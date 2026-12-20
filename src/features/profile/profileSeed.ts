@@ -12,5 +12,10 @@ export const PROFILE_SEED: ProfileInput = {
   health_notes:
     'Histórico de problema no joelho — prevenção de lesão é prioridade.\n' +
     'Modalidades: jiu-jitsu (faixa roxa, 3x/semana), tênis (2x/semana), academia (3x/semana), mobilidade.',
+  goals: [
+    'Recomposição corporal: perder gordura e ganhar massa magra',
+    'Performance no jiu-jitsu sem lesionar o joelho',
+    'Mobilidade e prevenção de lesão',
+  ],
   timezone: 'America/Sao_Paulo',
 };
