@@ -38,7 +38,7 @@ export default function WeeklyPlanEditor() {
         <div key={day}>
           <p className="mb-1 text-sm font-medium text-muted">{label}</p>
           <div className="flex flex-wrap gap-2">
-            {MODALITIES_DEFAULT.map((m) => {
+            {[...MODALITIES_DEFAULT, 'Descanso'].map((m) => {
               const on = (plan[day] ?? []).includes(m);
               return (
                 <button

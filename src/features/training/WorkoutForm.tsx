@@ -23,7 +23,15 @@ interface ExerciseDraft {
 
 // Registro de treino: 1) modalidade, duração, intensidade. Academia: escolhe a ficha
 // e os exercícios já vêm com a última carga usada; você só ajusta o que mudou.
-export default function WorkoutForm({ onSaved, initialModality }: { onSaved: () => void; initialModality?: string }) {
+export default function WorkoutForm({
+  onSaved,
+  initialModality,
+  initialTemplateName,
+}: {
+  onSaved: () => void;
+  initialModality?: string;
+  initialTemplateName?: string;
+}) {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
   const [modality, setModality] = useState<string>(initialModality ?? MODALITIES_DEFAULT[0]);
   const [date, setDate] = useState(todayISO());
@@ -39,8 +47,14 @@ export default function WorkoutForm({ onSaved, initialModality }: { onSaved: () 
   const template = useMemo(() => templates.find((t) => t.id === templateId) ?? null, [templates, templateId]);
 
   useEffect(() => {
-    listTemplates().then(setTemplates).catch((e) => setError(e.message));
-  }, []);
+    listTemplates()
+      .then((t) => {
+        setTemplates(t);
+        const match = initialTemplateName ? t.find((x) => x.name === initialTemplateName) : undefined;
+        if (match) setTemplateId(match.id);
+      })
+      .catch((e) => setError(e.message));
+  }, [initialTemplateName]);
 
   // Ao escolher a ficha, preenche os exercícios com a última carga usada.
   useEffect(() => {
@@ -60,7 +74,7 @@ export default function WorkoutForm({ onSaved, initialModality }: { onSaved: () 
               return {
                 set_number: i + 1,
                 reps: String(p?.reps ?? (parseInt(ex.target_reps, 10) || '')),
-                weight: p?.weight_kg != null ? String(p.weight_kg) : '',
+                weight: p?.weight_kg != null ? String(p.weight_kg) : ex.target_weight_kg != null ? String(ex.target_weight_kg) : '',
               };
             }),
           };

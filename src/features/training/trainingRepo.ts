@@ -20,6 +20,7 @@ export interface TemplateExercise {
   name: string;
   target_sets: number;
   target_reps: string;
+  target_weight_kg: number | null;
   sort_order: number;
 }
 
@@ -169,7 +170,7 @@ export async function listTemplates(): Promise<WorkoutTemplate[]> {
   const exercises = check<(TemplateExercise & { template_id: string })[]>(
     await supabase
       .from('template_exercises')
-      .select('id, name, target_sets, target_reps, sort_order, template_id')
+      .select('id, name, target_sets, target_reps, target_weight_kg, sort_order, template_id')
       .order('sort_order'),
   );
   return templates.map((t) => ({

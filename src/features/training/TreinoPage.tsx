@@ -43,10 +43,13 @@ export default function TreinoPage() {
   }, [load]);
 
   // Vindo do botão "+" da Hoje (?novo=1) abre direto o formulário de treino.
+  const fichaSugerida = params.get('ficha') ?? undefined;
+
   useEffect(() => {
     if (params.get('novo') === '1') {
       setSheet('workout');
       params.delete('novo');
+      params.delete('ficha');
       setParams(params, { replace: true });
     }
   }, [params, setParams]);
@@ -103,7 +106,7 @@ export default function TreinoPage() {
       </div>
 
       <Sheet open={sheet === 'workout'} onClose={() => setSheet(null)} title="Registrar treino">
-        <WorkoutForm onSaved={() => { setSheet(null); load(); }} />
+        <WorkoutForm onSaved={() => { setSheet(null); load(); }} initialModality={fichaSugerida ? 'Academia' : undefined} initialTemplateName={fichaSugerida} />
       </Sheet>
       <Sheet open={sheet === 'agenda'} onClose={() => setSheet(null)} title="Agenda da semana">
         <p className="mb-4 text-sm text-muted">Sua agenda típica. A Hoje mostra o que está previsto.</p>

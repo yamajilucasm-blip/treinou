@@ -7,6 +7,7 @@ import ProfilePage from './features/profile/ProfilePage';
 import { isSupabaseConfigured } from './lib/supabase';
 import ComidaPage from './features/nutrition/ComidaPage';
 import BodyPage from './features/body/BodyPage';
+import CoachPage from './features/coach/CoachPage';
 import HojePage from './pages/HojePage';
 import TreinoPage from './features/training/TreinoPage';
 import MaisPage from './pages/MaisPage';
@@ -58,6 +59,7 @@ export default function App() {
         <Route path="treino" element={<TreinoPage />} />
         <Route path="comida" element={<ComidaPage />} />
         <Route path="corpo" element={<BodyPage />} />
+        <Route path="treinador" element={<CoachPage />} />
         <Route path="mais" element={<MaisPage />} />
         <Route path="mais/perfil" element={<ProfilePage />} />
         <Route path="mais/lembretes" element={<RemindersPage />} />
