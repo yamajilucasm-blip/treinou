@@ -185,12 +185,12 @@ export default function GroupPage() {
     }
   }
 
-  if (state === 'loading') return (<><PageHeader title="Campeonato" /><div className="px-5"><LoadingState label="Carregando…" /></div></>);
-  if (state === 'error') return (<><PageHeader title="Campeonato" /><div className="px-5"><ErrorState message={error} onRetry={loadGroups} /></div></>);
+  if (state === 'loading') return (<><PageHeader title="Arena" /><div className="px-5"><LoadingState label="Carregando…" /></div></>);
+  if (state === 'error') return (<><PageHeader title="Arena" /><div className="px-5"><ErrorState message={error} onRetry={loadGroups} /></div></>);
 
   return (
     <>
-      <PageHeader title="Campeonato" subtitle="Quem é o mais saudável da família" />
+      <PageHeader title="Arena" subtitle="Quem é o mais saudável da família" />
       <div className="space-y-4 px-5 pt-2">
         {groups.length === 0 && (
           <>

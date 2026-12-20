@@ -6,7 +6,7 @@ const items = [
   { to: '/comida', label: 'Metas e suplementos', hint: 'Calorias, macros e checklist diário' },
   { to: '/treino', label: 'Ficha de academia', hint: 'Abra o Treino e toque em “Fichas de academia”' },
   { to: '/mais/lembretes', label: 'Lembretes', hint: 'Notificações e horários' },
-  { to: '/mais/campeonato', label: 'Campeonato da família', hint: 'Ranking de hábitos entre vocês' },
+  { to: '/mais/campeonato', label: 'Arena', hint: 'Ranking de hábitos entre vocês da família' },
   { to: '/mais/treinador', label: 'Treinador', hint: 'Ficha de academia e mobilidade pelos seus objetivos' },
   { to: '/mais/performance', label: 'Assessor de performance', hint: 'Analisa todos os seus dados e recomenda ações' },
   { to: '/mais/analise', label: 'Análise semanal', hint: 'Resumo da semana pela IA' },
