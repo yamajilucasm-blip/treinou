@@ -5,6 +5,7 @@ import { getWeeklyPlan } from '../training/trainingRepo';
 import { calculateTargets, ageOn } from '../../domain/nutrition';
 import { saveTargets } from '../nutrition/nutritionRepo';
 import { uuid } from '../../lib/image';
+import { DEFAULT_BODY } from '../profile/profileSeed';
 
 export interface WeightRow {
   weighed_on: string;
@@ -63,9 +64,9 @@ export async function recalcTargetsFromProfile(userId: string, weightKg?: number
   const today = todayISO();
   const t = calculateTargets({
     sex: profile.sex ?? 'masculino',
-    weightKg: weightKg ?? profile.weight_kg ?? 88,
-    heightCm: profile.height_cm ?? 168,
-    ageYears: ageOn(profile.birth_date ?? '1995-06-15', today),
+    weightKg: weightKg ?? profile.weight_kg ?? DEFAULT_BODY.weightKg,
+    heightCm: profile.height_cm ?? DEFAULT_BODY.heightCm,
+    ageYears: ageOn(profile.birth_date ?? DEFAULT_BODY.birthDate, today),
     workoutsPerWeek: plan.length || 3,
   });
   await saveTargets({

@@ -6,6 +6,7 @@ import { getLatestTargets, saveTargets } from './nutritionRepo';
 import { supabase } from '../../lib/supabase';
 import { todayISO } from '../../lib/dates';
 import { LoadingState, ErrorState } from '../../components/States';
+import { DEFAULT_BODY } from '../profile/profileSeed';
 
 type Totals = { kcal: number; protein_g: number; carb_g: number; fat_g: number };
 
@@ -38,9 +39,9 @@ export default function MetasCard({ totals }: { totals: Totals }) {
       const today = todayISO();
       const computed = calculateTargets({
         sex: profile.sex ?? 'masculino',
-        weightKg: profile.weight_kg ?? 88,
-        heightCm: profile.height_cm ?? 168,
-        ageYears: ageOn(profile.birth_date ?? '1995-06-15', today),
+        weightKg: profile.weight_kg ?? DEFAULT_BODY.weightKg,
+        heightCm: profile.height_cm ?? DEFAULT_BODY.heightCm,
+        ageYears: ageOn(profile.birth_date ?? DEFAULT_BODY.birthDate, today),
         workoutsPerWeek: perWeek,
       });
       setBreakdown(computed);

@@ -4,7 +4,8 @@ import { supabase } from '../../lib/supabase';
 // Login por link mágico: você digita seu e-mail e recebe um link para entrar.
 // Sem senha para lembrar. O link volta para este mesmo endereço do app.
 export default function LoginPage() {
-  const [mode, setMode] = useState<'senha' | 'link'>('senha');
+  const [mode, setMode] = useState<'senha' | 'link' | 'criar'>('senha');
+  const [createdMsg, setCreatedMsg] = useState('');
   const [password, setPassword] = useState('');
   const [senhaError, setSenhaError] = useState('');
   const [email, setEmail] = useState('');
@@ -14,6 +15,26 @@ export default function LoginPage() {
     setSenhaError('');
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) setSenhaError(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message);
+  }
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault();
+    setSenhaError('');
+    setCreatedMsg('');
+    if (password.length < 8) {
+      setSenhaError('A senha precisa ter pelo menos 8 caracteres.');
+      return;
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
+    });
+    if (error) {
+      setSenhaError(error.message.includes('already') ? 'Já existe conta com este e-mail. Use “Entrar com senha”.' : error.message);
+      return;
+    }
+    // Se a confirmação por e-mail estiver desligada, a conta já entra direto.
+    if (!data.session) setCreatedMsg('Conta criada! Confirme o e-mail (veja a caixa de spam) e depois entre com a senha.');
   }
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -41,10 +62,28 @@ export default function LoginPage() {
         <p className="mt-2 text-muted">Seu controle de treino, comida, sono e recuperação</p>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 text-sm">
-        <button className={`min-h-11 rounded-xl border ${mode === 'senha' ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card'}`} onClick={() => setMode('senha')}>Entrar com senha</button>
-        <button className={`min-h-11 rounded-xl border ${mode === 'link' ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card'}`} onClick={() => setMode('link')}>Receber link</button>
+      <div className="mb-4 grid grid-cols-3 gap-2 text-sm">
+        <button className={`min-h-11 rounded-xl border ${mode === 'senha' ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card'}`} onClick={() => setMode('senha')}>Entrar</button>
+        <button className={`min-h-11 rounded-xl border ${mode === 'criar' ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card'}`} onClick={() => setMode('criar')}>Criar conta</button>
+        <button className={`min-h-11 rounded-xl border ${mode === 'link' ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-card'}`} onClick={() => setMode('link')}>Link</button>
       </div>
+
+      {mode === 'criar' && (
+        <form onSubmit={handleCreate} className="card space-y-4">
+          <div>
+            <label htmlFor="email-c" className="label">E-mail</label>
+            <input id="email-c" type="email" autoComplete="email" required className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="senha-c" className="label">Crie uma senha (mín. 8 caracteres)</label>
+            <input id="senha-c" type="password" autoComplete="new-password" required className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <button type="submit" className="btn-primary w-full">Criar minha conta</button>
+          {senhaError && <p className="text-sm text-danger">{senhaError}</p>}
+          {createdMsg && <p className="text-sm text-muted">{createdMsg}</p>}
+          <p className="text-xs text-muted">Seus dados ficam só na sua conta. Ninguém mais da família vê o que você registra.</p>
+        </form>
+      )}
 
       {mode === 'senha' && (
         <form onSubmit={handlePassword} className="card space-y-4">

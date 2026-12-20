@@ -138,7 +138,7 @@ export default function BodyPage() {
               id="peso-kg"
               inputMode="decimal"
               className="field text-2xl"
-              placeholder={lastWeight ? String(lastWeight).replace('.', ',') : '88,0'}
+              placeholder={lastWeight ? String(lastWeight).replace('.', ',') : '70,0'}
               value={weightInput}
               onChange={(e) => setWeightInput(e.target.value)}
             />
