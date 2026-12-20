@@ -188,8 +188,8 @@ async function readFunctionError(err: unknown): Promise<string> {
   const ctx = (err as { context?: Response }).context;
   if (ctx && typeof ctx.json === 'function') {
     try {
-      const body = (await ctx.json()) as { error?: string };
-      if (body.error) return body.error;
+      const body = (await ctx.json()) as { error?: string; detail?: string };
+      if (body.error) return body.detail ? `${body.error} (${body.detail.slice(0, 200)})` : body.error;
     } catch {
       /* segue para a mensagem padrão */
     }
