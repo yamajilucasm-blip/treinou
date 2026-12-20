@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/States';
 import { supabase } from '../../lib/supabase';
+import { todayISO } from '../../lib/dates';
 
 interface GroupRow {
   id: string;
@@ -56,6 +57,24 @@ const fmtDate = (iso: string) => {
   const [y, m, d] = iso.split('-');
   return `${d}/${m}/${y}`;
 };
+
+// Medalhas do período, calculadas no próprio app a partir do ranking.
+// Os limites (7 dias, 7 registros, etc.) pensam em períodos de uma semana ou mais.
+function medalsFor(r: BoardRow, index: number, ended: boolean): string[] {
+  const out: string[] = [];
+  if (r.total_points > 0) {
+    if (index === 0) out.push(ended ? '🏆 Campeão' : '🥇 Líder');
+    else if (index <= 2) out.push('🥉 Pódio');
+  }
+  if (r.best_streak >= 7) out.push('🔥 7 dias seguidos');
+  if (r.sono_meta_dias >= 7) out.push('😴 Sono de ouro');
+  if (r.agua_meta_dias >= 7) out.push('💧 Hidratado');
+  if (r.refeicao_dias >= 7) out.push('🥗 Alimentação em dia');
+  if (r.mobilidade_dias >= 3) out.push('🧘 Mobilidade');
+  if (r.treino_dias >= 10) out.push('💪 Presença');
+  if (r.weekly_points > 0) out.push('📅 Semana cumprida');
+  return out;
+}
 
 export default function GroupPage() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -249,6 +268,8 @@ export default function GroupPage() {
               )}
               {board?.map((r, i) => {
                 const me = r.member_id === userId;
+                const ended = !!group.period_end && group.period_end < todayISO();
+                const medals = medalsFor(r, i, ended);
                 return (
                   <article key={r.member_id} className={`card space-y-2 ${me ? 'border-accent' : ''}`}>
                     <div className="flex items-center justify-between gap-2">
@@ -259,6 +280,13 @@ export default function GroupPage() {
                       </p>
                       <p className="text-2xl font-black tabular-nums text-accent">{r.total_points}<span className="text-sm text-muted"> pts</span></p>
                     </div>
+                    {medals.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {medals.map((m) => (
+                          <span key={m} className="rounded-full bg-app px-2 py-1 text-xs">{m}</span>
+                        ))}
+                      </div>
+                    )}
                     <p className="text-xs text-muted">
                       Treinos {r.treino_dias} · Check-ins {r.checkin_dias} · Sono {r.sono_meta_dias} · Água {r.agua_meta_dias} · Refeições {r.refeicao_dias} · Suplementos {r.suplemento_dias} · Mobilidade {r.mobilidade_dias}
                     </p>
@@ -279,6 +307,13 @@ export default function GroupPage() {
                     <span className="shrink-0 text-accent">{r.pts}</span>
                   </li>
                 ))}
+              </ul>
+              <p className="mt-3 text-sm font-semibold">Medalhas</p>
+              <ul className="mt-1 space-y-1 text-xs text-muted">
+                <li>🥇 Líder / 🏆 Campeão (depois do fim do período) · 🥉 Pódio (2º e 3º)</li>
+                <li>🔥 7 dias seguidos com pontos · 😴 Sono na meta em 7 dias · 💧 Água na meta em 7 dias</li>
+                <li>🥗 3 refeições registradas em 7 dias · 🧘 Mobilidade em 3 dias · 💪 Treino em 10 dias</li>
+                <li>📅 Semana com o plano de treino cumprido</li>
               </ul>
               <p className="mt-3 text-xs text-muted">
                 Pontos vêm de hábitos, não de peso ou calorias. Assim ninguém precisa passar fome para ganhar.
