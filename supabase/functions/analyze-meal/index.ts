@@ -20,14 +20,22 @@ Responda SOMENTE com um objeto JSON válido, sem texto antes ou depois, neste fo
 }
 Os nomes dos alimentos e as notas devem estar em português do Brasil.`;
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
   });
 }
 
 Deno.serve(async (req) => {
+  // Pré-verificação (CORS) que o navegador envia antes do POST.
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405);
 
   const apiKey = Deno.env.get('GEMINI_API_KEY');
