@@ -14,6 +14,7 @@ import RemindersPage from './features/reminders/RemindersPage';
 import WeeklyReviewPage from './features/reviews/WeeklyReviewPage';
 import ExportPage from './features/export/ExportPage';
 import CoachPage from './features/coach/CoachPage';
+import GroupPage from './features/group/GroupPage';
 import OfflineBanner from './components/OfflineBanner';
 import { startQueueSync } from './lib/offlineQueue';
 import { useEffect } from 'react';
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="mais/exportar" element={<ExportPage />} />
         <Route path="mais/treinador" element={<CoachPage mode="treinador" />} />
         <Route path="mais/performance" element={<CoachPage mode="performance" />} />
+        <Route path="mais/campeonato" element={<GroupPage />} />
       </Route>
       </Routes>
     </>
