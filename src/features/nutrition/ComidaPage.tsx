@@ -77,7 +77,7 @@ export default function ComidaPage() {
 
   return (
     <>
-      <PageHeader title="Comida" subtitle="Foto do prato, metas, água e suplementos" />
+      <PageHeader title="Comida" subtitle="Foto ou texto da refeição, metas, água e suplementos" />
       <div className="space-y-4 px-5 pt-2">
         {state === 'loading' && <LoadingState label="Carregando sua alimentação…" />}
         {state === 'error' && <ErrorState message={error} onRetry={load} />}
@@ -85,7 +85,7 @@ export default function ComidaPage() {
         {state === 'ready' && (
           <>
             <button className="btn-primary w-full" onClick={() => setSheet('foto')}>
-              Foto do prato
+              Registrar refeição (foto ou texto)
             </button>
 
             <MetasCard key={metasKey} totals={totals} />
@@ -127,7 +127,7 @@ export default function ComidaPage() {
         )}
       </div>
 
-      <Sheet open={sheet === 'foto'} onClose={() => setSheet(null)} title="Foto do prato">
+      <Sheet open={sheet === 'foto'} onClose={() => setSheet(null)} title="Registrar refeição">
         <MealCapture
           date={today}
           onSaved={() => {

@@ -176,9 +176,13 @@ export async function uploadMealPhoto(path: string, blob: Blob): Promise<void> {
   check(await supabase.storage.from('meal-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
 }
 
-export async function analyzeMeal(photoPath: string, mealType: MealType): Promise<Analysis> {
+/** Analisa uma foto (photoPath) ou uma descrição em texto/áudio transcrito (description). */
+export async function analyzeMeal(
+  input: { photoPath?: string; description?: string },
+  mealType: MealType,
+): Promise<Analysis> {
   const { data, error } = await supabase.functions.invoke('analyze-meal', {
-    body: { photoPath, mealType },
+    body: { photoPath: input.photoPath, description: input.description, mealType },
   });
   if (error) throw new Error(await readFunctionError(error));
   return data as Analysis;

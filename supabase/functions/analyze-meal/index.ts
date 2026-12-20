@@ -43,11 +43,13 @@ Deno.serve(async (req) => {
   if (!apiKey) return json({ error: 'A chave do Gemini ainda não foi configurada no Supabase.' }, 500);
 
   const authHeader = req.headers.get('Authorization') ?? '';
-  const { photoPath, mealType } = (await req.json().catch(() => ({}))) as {
+  const { photoPath, mealType, description } = (await req.json().catch(() => ({}))) as {
     photoPath?: string;
     mealType?: string;
+    description?: string;
   };
-  if (!photoPath) return json({ error: 'photoPath é obrigatório.' }, 400);
+  const text = (description ?? '').trim().slice(0, 1000);
+  if (!photoPath && !text) return json({ error: 'Envie uma foto ou descreva o que você comeu.' }, 400);
 
   // Cliente em nome do usuário: o Storage respeita as políticas RLS (só a própria pasta).
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
@@ -55,14 +57,23 @@ Deno.serve(async (req) => {
   });
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) return json({ error: 'Sessão inválida.' }, 401);
-  if (!photoPath.startsWith(`${userData.user.id}/`)) return json({ error: 'Foto não pertence ao usuário.' }, 403);
 
-  const { data: file, error: dlError } = await supabase.storage.from('meal-photos').download(photoPath);
-  if (dlError || !file) return json({ error: 'Não consegui ler a foto.' }, 400);
+  const parts: Record<string, unknown>[] = [];
+  if (photoPath) {
+    if (!photoPath.startsWith(`${userData.user.id}/`)) return json({ error: 'Foto não pertence ao usuário.' }, 403);
+    const { data: file, error: dlError } = await supabase.storage.from('meal-photos').download(photoPath);
+    if (dlError || !file) return json({ error: 'Não consegui ler a foto.' }, 400);
 
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.byteLength > 5 * 1024 * 1024) return json({ error: 'Foto muito grande.' }, 413);
-  const base64 = encodeBase64(bytes);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.byteLength > 5 * 1024 * 1024) return json({ error: 'Foto muito grande.' }, 413);
+    parts.push({ inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(bytes) } });
+  }
+  const descriptionLine = text ? ` Descrição feita pelo usuário: "${text}".` : '';
+  parts.push({
+    text: `Refeição: ${mealType ?? 'não informada'}.${descriptionLine} ${
+      photoPath ? 'Analise o prato' : 'Estime os valores da refeição descrita'
+    } e responda apenas com o JSON.`,
+  });
 
   const aiRes = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
     method: 'POST',
@@ -75,10 +86,7 @@ Deno.serve(async (req) => {
       contents: [
         {
           role: 'user',
-          parts: [
-            { inline_data: { mime_type: file.type || 'image/jpeg', data: base64 } },
-            { text: `Refeição: ${mealType ?? 'não informada'}. Analise o prato e responda apenas com o JSON.` },
-          ],
+          parts,
         },
       ],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
