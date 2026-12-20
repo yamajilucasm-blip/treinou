@@ -1,8 +1,8 @@
-// Edge Function: análise semanal com a API da Anthropic.
-// Domingo 21h (cron) para todos os perfis, ou sob demanda ("Gerar agora") para o usuário logado.
+// Edge Function: análise semanal com a API do Google Gemini.
+// Domingo (cron) para todos os perfis, ou sob demanda ("Gerar agora") para o usuário logado.
 import { isCronCall, json, serviceClient, userClient } from '../_shared/auth.ts';
 
-const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const SYSTEM = `Você é um treinador e nutricionista esportivo escrevendo a análise semanal de um homem de 31 anos,
 faixa roxa de jiu-jitsu, que também joga tênis e treina academia. Objetivo: recomposição corporal (perder gordura,
@@ -105,23 +105,24 @@ async function buildSummary(db: ReturnType<typeof serviceClient>, userId: string
 }
 
 async function generate(summary: Summary): Promise<string> {
-  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-  const model = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-sonnet-5-5';
-  if (!apiKey) throw new Error('ANTHROPIC_API_KEY não configurada no Supabase.');
+  const apiKey = Deno.env.get('GEMINI_API_KEY');
+  const model = Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.5-flash-lite';
+  if (!apiKey) throw new Error('GEMINI_API_KEY não configurada no Supabase.');
 
-  const res = await fetch(ANTHROPIC_URL, {
+  const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
     method: 'POST',
-    headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
     body: JSON.stringify({
-      model,
-      max_tokens: 900,
-      system: SYSTEM,
-      messages: [{ role: 'user', content: `Dados da semana (JSON):\n${JSON.stringify(summary, null, 2)}` }],
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [
+        { role: 'user', parts: [{ text: `Dados da semana (JSON):\n${JSON.stringify(summary, null, 2)}` }] },
+      ],
+      generationConfig: { maxOutputTokens: 900, temperature: 0.4 },
     }),
   });
   if (!res.ok) throw new Error(`IA respondeu ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const payload = (await res.json()) as { content?: { type: string; text?: string }[] };
-  return payload.content?.find((c) => c.type === 'text')?.text?.trim() ?? '';
+  const payload = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  return payload.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('').trim() ?? '';
 }
 
 async function reviewFor(db: ReturnType<typeof serviceClient>, userId: string, end: string) {
