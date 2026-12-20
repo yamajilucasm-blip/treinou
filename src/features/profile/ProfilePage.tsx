@@ -56,6 +56,24 @@ export default function ProfilePage() {
     }
   }
 
+  const [newPassword, setNewPassword] = useState('');
+  const [pwMsg, setPwMsg] = useState('');
+
+  async function savePassword() {
+    setPwMsg('');
+    if (newPassword.length < 8) {
+      setPwMsg('Use pelo menos 8 caracteres.');
+      return;
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      setPwMsg(`Não salvou: ${error.message}`);
+      return;
+    }
+    setNewPassword('');
+    setPwMsg('Senha salva. Use-a para entrar daqui pra frente.');
+  }
+
   async function signOut() {
     await supabase.auth.signOut();
     navigate('/');
@@ -150,6 +168,14 @@ export default function ProfilePage() {
         {state === 'ready' && !form && (
           <EmptyState title="Perfil vazio">Preencha os campos acima.</EmptyState>
         )}
+
+        <section className="card space-y-3">
+          <p className="font-semibold">Senha de acesso</p>
+          <p className="text-sm text-muted">Depois de criar a senha, você entra sem precisar de e-mail.</p>
+          <input type="password" className="field" placeholder="Nova senha (mín. 8 caracteres)" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} aria-label="Nova senha" autoComplete="new-password" />
+          <button className="btn-ghost w-full" onClick={savePassword}>Salvar senha</button>
+          {pwMsg && <p className="text-sm text-muted">{pwMsg}</p>}
+        </section>
 
         <div className="pt-4">
           <button className="btn-ghost w-full text-danger" onClick={signOut}>
