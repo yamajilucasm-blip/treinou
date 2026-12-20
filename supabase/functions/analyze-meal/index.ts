@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405);
 
   const apiKey = Deno.env.get('GEMINI_API_KEY');
-  const model = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash';
+  const model = Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.5-flash-lite';
   if (!apiKey) return json({ error: 'A chave do Gemini ainda não foi configurada no Supabase.' }, 500);
 
   const authHeader = req.headers.get('Authorization') ?? '';
