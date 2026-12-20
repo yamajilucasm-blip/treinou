@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* evita zoom automático no iOS/Android */
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-card border border-line p-4;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl px-5 font-semibold transition active:scale-[0.98] disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-accent-ink;
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-card text-zinc-100;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-app px-4 py-3 text-zinc-100 placeholder:text-muted focus:border-accent focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-sm text-muted;
+  }
+}
