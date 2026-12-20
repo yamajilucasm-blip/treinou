@@ -2,7 +2,8 @@
 -- O segredo compartilhado fica no Vault do Supabase, nunca no código.
 
 -- Segredo do agendador (gerado uma vez). Trocar: select vault.update_secret(...)
-select vault.create_secret('02c0c848ca9ae8121ef97c1e42f2495c2c3e6bd3ed2d31fab85eef904b1c1a7c', 'cron_secret')
+-- O valor do segredo NÃO fica no repositório: ele foi criado direto no Vault.
+select vault.create_secret(gen_random_uuid()::text || gen_random_uuid()::text, 'cron_secret')
 where not exists (select 1 from vault.decrypted_secrets where name = 'cron_secret');
 
 -- Checagem usada pelas Edge Functions (service role) para validar o cabeçalho do cron.
