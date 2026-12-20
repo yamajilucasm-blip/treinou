@@ -1,8 +1,8 @@
-// Edge Function: analisa a foto do prato com a API da Anthropic (Claude, com visão).
-// A chave ANTHROPIC_API_KEY fica só no Supabase (secrets). Nunca vai para o frontend.
+// Edge Function: analisa a foto do prato com a API do Google Gemini (com visão).
+// A chave GEMINI_API_KEY fica só no Supabase (segredos). Nunca vai para o frontend.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const SYSTEM_PROMPT = `Você é um nutricionista que estima macronutrientes a partir de fotos de pratos.
 Considere a culinária BRASILEIRA: arroz, feijão (inclusive feijão preto e tropeiro), farofa, carne de panela,
@@ -30,9 +30,9 @@ function json(body: unknown, status = 200) {
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405);
 
-  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-  const model = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-sonnet-5-5';
-  if (!apiKey) return json({ error: 'ANTHROPIC_API_KEY não configurada no Supabase.' }, 500);
+  const apiKey = Deno.env.get('GEMINI_API_KEY');
+  const model = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash';
+  if (!apiKey) return json({ error: 'A chave do Gemini ainda não foi configurada no Supabase.' }, 500);
 
   const authHeader = req.headers.get('Authorization') ?? '';
   const { photoPath, mealType } = (await req.json().catch(() => ({}))) as {
@@ -56,36 +56,43 @@ Deno.serve(async (req) => {
   if (bytes.byteLength > 5 * 1024 * 1024) return json({ error: 'Foto muito grande.' }, 413);
   const base64 = encodeBase64(bytes);
 
-  const aiRes = await fetch(ANTHROPIC_URL, {
+  const aiRes = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
     method: 'POST',
     headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
+      'x-goog-api-key': apiKey,
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      model,
-      max_tokens: 1200,
-      system: SYSTEM_PROMPT,
-      messages: [
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [
         {
           role: 'user',
-          content: [
-            { type: 'image', source: { type: 'base64', media_type: file.type || 'image/jpeg', data: base64 } },
-            { type: 'text', text: `Refeição: ${mealType ?? 'não informada'}. Analise o prato e responda apenas com o JSON.` },
+          parts: [
+            { inline_data: { mime_type: file.type || 'image/jpeg', data: base64 } },
+            { text: `Refeição: ${mealType ?? 'não informada'}. Analise o prato e responda apenas com o JSON.` },
           ],
         },
       ],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
     }),
   });
 
   if (!aiRes.ok) {
     const detail = await aiRes.text();
-    return json({ error: 'A IA não respondeu. Tente de novo.', detail: detail.slice(0, 300) }, 502);
+    const quota = aiRes.status === 429;
+    return json(
+      {
+        error: quota
+          ? 'Limite gratuito de análises do Gemini atingido por enquanto. Tente mais tarde.'
+          : 'A IA não respondeu. Tente de novo.',
+        detail: detail.slice(0, 300),
+      },
+      502,
+    );
   }
 
-  const payload = (await aiRes.json()) as { content?: { type: string; text?: string }[] };
-  const text = payload.content?.find((c) => c.type === 'text')?.text ?? '';
+  const payload = (await aiRes.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  const text = payload.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
   const analysis = parseAnalysis(text);
   if (!analysis) return json({ error: 'Resposta da IA veio em formato inesperado.', raw: text.slice(0, 300) }, 502);
 
