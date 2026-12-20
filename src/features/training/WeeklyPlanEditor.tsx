@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { MODALITIES_DEFAULT, getWeeklyPlan, setWeeklyPlan } from './trainingRepo';
+import { getWeeklyPlan, setWeeklyPlan } from './trainingRepo';
+import { useSports } from '../profile/useSports';
 
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 // Agenda típica da semana (ex.: BJJ seg/qua/sex). Toque para marcar/desmarcar.
 export default function WeeklyPlanEditor() {
+  const sports = useSports();
   const [plan, setPlan] = useState<Record<number, string[]>>({});
   const [loaded, setLoaded] = useState(false);
   const [msg, setMsg] = useState('');
@@ -38,7 +40,7 @@ export default function WeeklyPlanEditor() {
         <div key={day}>
           <p className="mb-1 text-sm font-medium text-muted">{label}</p>
           <div className="flex flex-wrap gap-2">
-            {[...MODALITIES_DEFAULT, 'Descanso'].map((m) => {
+            {[...sports, 'Descanso'].map((m) => {
               const on = (plan[day] ?? []).includes(m);
               return (
                 <button

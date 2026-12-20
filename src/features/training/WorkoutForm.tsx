@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Intensity } from '../../domain/load';
 import { todayISO } from '../../lib/dates';
+import { useSports } from '../profile/useSports';
 import {
-  MODALITIES_DEFAULT,
   createWorkout,
   lastSetsByExercise,
   listTemplates,
@@ -33,7 +33,11 @@ export default function WorkoutForm({
   initialTemplateName?: string;
 }) {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
-  const [modality, setModality] = useState<string>(initialModality ?? MODALITIES_DEFAULT[0]);
+  const sports = useSports();
+  const [modality, setModality] = useState<string>(initialModality ?? '');
+  useEffect(() => {
+    if (!modality && sports.length) setModality(sports[0]);
+  }, [sports, modality]);
   const [date, setDate] = useState(todayISO());
   const [duration, setDuration] = useState('60');
   const [intensity, setIntensity] = useState<Intensity>('moderado');
@@ -133,7 +137,7 @@ export default function WorkoutForm({
       <div>
         <span className="label">Modalidade</span>
         <div className="flex flex-wrap gap-2">
-          {[...MODALITIES_DEFAULT].map((m) => (
+          {sports.map((m) => (
             <button
               key={m}
               type="button"
@@ -146,7 +150,7 @@ export default function WorkoutForm({
             </button>
           ))}
         </div>
-        {!MODALITIES_DEFAULT.includes(modality as (typeof MODALITIES_DEFAULT)[number]) && (
+        {!sports.includes(modality) && modality && (
           <p className="mt-2 text-sm text-muted">Modalidade: {modality}</p>
         )}
         <input

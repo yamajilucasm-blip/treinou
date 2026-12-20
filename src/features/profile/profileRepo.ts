@@ -12,6 +12,7 @@ export interface ProfileInput {
   sleep_goal_h: number;
   health_notes: string;
   goals: string[];
+  sports: string[];
   timezone: string;
 }
 

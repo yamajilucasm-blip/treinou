@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/States';
 import { getOrCreateProfile, saveProfile, type Profile, type ProfileInput, type Sex } from './profileRepo';
+import { SPORTS } from '../../lib/sports';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -146,6 +147,24 @@ export default function ProfilePage() {
                   onChange={(e) => set('sleep_goal_h', Number(e.target.value))}
                 />
               </Field>
+              <Field label="Esportes que você pratica">
+                <div className="flex flex-wrap gap-2">
+                  {SPORTS.map((sp) => {
+                    const on = form.sports.includes(sp);
+                    return (
+                      <button
+                        key={sp}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => set('sports', on ? form.sports.filter((x) => x !== sp) : [...form.sports, sp])}
+                        className={`min-h-10 rounded-full border px-3 text-sm ${on ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-app text-zinc-300'}`}
+                      >
+                        {sp}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Field>
               <Field label="Objetivos (um por linha)">
                 <textarea
                   rows={3}
@@ -214,6 +233,7 @@ function toInput(p: Profile): ProfileInput {
     sleep_goal_h: p.sleep_goal_h,
     health_notes: p.health_notes,
     goals: p.goals ?? [],
+    sports: p.sports ?? [],
     timezone: p.timezone,
   };
 }
@@ -224,6 +244,7 @@ function normalize(f: ProfileInput): ProfileInput {
     name: f.name.trim(),
     health_notes: f.health_notes.trim(),
     goals: f.goals.map((g) => g.trim()).filter(Boolean),
+    sports: f.sports,
   };
 }
 

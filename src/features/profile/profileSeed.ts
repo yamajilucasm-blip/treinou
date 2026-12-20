@@ -12,6 +12,7 @@ export const PROFILE_SEED: ProfileInput = {
   sleep_goal_h: 7.5,
   health_notes: '',
   goals: [],
+  sports: [],
   timezone: 'America/Sao_Paulo',
 };
 

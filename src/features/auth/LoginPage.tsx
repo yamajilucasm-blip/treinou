@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
+import { SPORTS } from '../../lib/sports';
+import { PROFILE_SEED } from '../profile/profileSeed';
 
 // Login por link mágico: você digita seu e-mail e recebe um link para entrar.
 // Sem senha para lembrar. O link volta para este mesmo endereço do app.
 export default function LoginPage() {
   const [mode, setMode] = useState<'senha' | 'link' | 'criar'>('senha');
   const [createdMsg, setCreatedMsg] = useState('');
+  const [sports, setSports] = useState<string[]>([]);
   const [password, setPassword] = useState('');
   const [senhaError, setSenhaError] = useState('');
   const [email, setEmail] = useState('');
@@ -33,8 +36,15 @@ export default function LoginPage() {
       setSenhaError(error.message.includes('already') ? 'Já existe conta com este e-mail. Use “Entrar com senha”.' : error.message);
       return;
     }
-    // Se a confirmação por e-mail estiver desligada, a conta já entra direto.
-    if (!data.session) setCreatedMsg('Conta criada! Confirme o e-mail (veja a caixa de spam) e depois entre com a senha.');
+    // Se a confirmação por e-mail estiver desligada, a conta já entra direto: salva os esportes no perfil.
+    if (data.session && data.user) {
+      const { error: profileErr } = await supabase
+        .from('profiles')
+        .upsert({ ...PROFILE_SEED, user_id: data.user.id, sports }, { onConflict: 'user_id' });
+      if (profileErr) setSenhaError(`Conta criada, mas não salvei seus esportes: ${profileErr.message}. Ajuste em Mais → Perfil.`);
+    } else {
+      setCreatedMsg('Conta criada! Confirme o e-mail (veja a caixa de spam) e depois entre com a senha. Os esportes você escolhe em Mais → Perfil.');
+    }
   }
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -77,6 +87,26 @@ export default function LoginPage() {
           <div>
             <label htmlFor="senha-c" className="label">Crie uma senha (mín. 8 caracteres)</label>
             <input id="senha-c" type="password" autoComplete="new-password" required className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <div>
+            <span className="label">Quais esportes você pratica?</span>
+            <div className="flex flex-wrap gap-2">
+              {SPORTS.map((sp) => {
+                const on = sports.includes(sp);
+                return (
+                  <button
+                    key={sp}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setSports(on ? sports.filter((x) => x !== sp) : [...sports, sp])}
+                    className={`min-h-10 rounded-full border px-3 text-sm ${on ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-app text-zinc-300'}`}
+                  >
+                    {sp}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1 text-xs text-muted">Você pode mudar depois em Mais → Perfil.</p>
           </div>
           <button type="submit" className="btn-primary w-full">Criar minha conta</button>
           {senhaError && <p className="text-sm text-danger">{senhaError}</p>}
