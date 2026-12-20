@@ -5,7 +5,6 @@ const tabs = [
   { to: '/treino', label: 'Treino', icon: '▲', end: false },
   { to: '/comida', label: 'Comida', icon: '◆', end: false },
   { to: '/corpo', label: 'Corpo', icon: '●', end: false },
-  { to: '/treinador', label: 'Treinador', icon: '✦', end: false },
   { to: '/mais', label: 'Mais', icon: '≡', end: false },
 ];
 
